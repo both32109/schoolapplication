@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">schoolapplication</string>
+    <string name="title_activity_student_home_page">StudentHomePage</string>
+    <string name="student_name">Student Name</string>
+    <string name="welcome_back">Welcome back!</string>
+    <string name="title_assessment">Upcoming Assessments</string>
+    <string name="title_activity_classes">Activity_Classes</string>
+    <string name="title_activity_classes_page">ActivityClassesPage</string>
+    <string name="title_activity_assessment_page">ActivityAssessmentPage</string>
+    <string name="title_activity_overall_grades">ActivityOverallGrades</string>
+    <string name="title_activity_specific_class">ActivitySpecificClass</string>
+    <string name="title_activity_favorites">ActivityFavorites</string>
+    <string name="title_activity_specific_class_assessments">ActivitySpecificClassAssessments
+    </string>
+    <string name="title_activity_class_material">ActivityClassMaterial</string>
+    <string name="title_activity_specific_class_grades">ActivitySpecificClass_Grades</string>
+    <string name="title_activity_specific_class_announcements">ActivitySpecificClass_Announcements
+    </string>
+    <string name="title_activity_specific_assessment">ActivitySpecificAssessment</string>
+    <string name="title_activity_all_announcements">ActivityAllAnnouncements</string>
+    <string name="title_activity_teacher_class_material">ActivityTeacher_ClassMaterial</string>
+
+
+</resources>
