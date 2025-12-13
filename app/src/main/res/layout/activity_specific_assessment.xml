@@ -175,14 +175,15 @@
                 </LinearLayout>
 
                 <!-- Container for showing selected attachments -->
-                <LinearLayout
-                    android:id="@+id/attachmentsContainer"
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/attachmentsRecycler"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="32dp"
                     android:layout_marginEnd="16dp"
                     android:layout_marginBottom="8dp"
-                    android:orientation="vertical" />
+                    android:nestedScrollingEnabled="false" />
+
 
                 <EditText
                     android:id="@+id/answerEditText"

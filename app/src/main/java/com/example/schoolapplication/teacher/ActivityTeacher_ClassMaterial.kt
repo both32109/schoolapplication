@@ -7,8 +7,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.schoolapplication.R
-import com.example.schoolapplication.adapters.ClassMaterialAdapter
-import com.example.schoolapplication.model.ClassMaterial
+import com.example.schoolapplication.adapter.ClassMaterialAdapter
+import com.example.schoolapplication.models.ClassMaterial
 import com.example.schoolapplication.repositories.ClassroomRepository
 
 class ActivityTeacher_ClassMaterial : ComponentActivity() {

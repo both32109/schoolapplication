@@ -1,4 +1,4 @@
-package com.example.schoolapplication.adapters
+package com.example.schoolapplication.adapter
 
 import android.view.LayoutInflater
 import android.view.View
@@ -7,8 +7,8 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.schoolapplication.R
-import com.example.schoolapplication.model.ClassMaterial
-import com.example.schoolapplication.model.FileType
+import com.example.schoolapplication.models.ClassMaterial
+import com.example.schoolapplication.models.FileType
 
 class ClassMaterialAdapter(
     private val items: List<ClassMaterial>,

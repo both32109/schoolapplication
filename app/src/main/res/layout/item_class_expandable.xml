@@ -1,12 +1,11 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
     xmlns:card_view="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:orientation="vertical"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:paddingBottom="0dp">
 
-    <!-- Your existing CardView for the subject header -->
     <androidx.cardview.widget.CardView
         android:id="@+id/cardSubject"
         android:layout_width="match_parent"
@@ -37,10 +36,12 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="C# Programming"
+                android:text="VeryLongSubjectNameThatMightOverflow"
                 android:textSize="@dimen/font_medium"
                 android:textStyle="bold"
-                android:textColor="@android:color/black" />
+                android:textColor="@android:color/black"
+                android:maxLines="1"
+                android:ellipsize="end" />
 
             <ImageView
                 android:id="@+id/ivToggle"
@@ -49,7 +50,6 @@
                 android:src="@drawable/ic_expand_35"
                 android:layout_gravity="center_vertical"
                 android:contentDescription="Expand/Collapse" />
-
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 
@@ -62,5 +62,4 @@
         android:visibility="gone"
         android:nestedScrollingEnabled="false"
         tools:listitem="@layout/item_assessment" />
-
 </LinearLayout>

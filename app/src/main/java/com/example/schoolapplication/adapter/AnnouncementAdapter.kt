@@ -1,14 +1,20 @@
-package com.example.schoolapplication.ui.announcements
+package com.example.schoolapplication.adapter
 
+import android.content.Intent
 import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
 import com.example.schoolapplication.R
-import com.example.schoolapplication.model.Announcement
-import com.example.schoolapplication.model.AnnouncementListItem
+import com.example.schoolapplication.models.Announcement
+import com.example.schoolapplication.models.AnnouncementCategory
+import com.example.schoolapplication.models.AnnouncementListItem
+import com.example.schoolapplication.student.specific_class.targets.ActivitySpecificClass_ClassMaterial
+import com.example.schoolapplication.student.assessments.ActivitySpecificAssessment
+import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 class AnnouncementAdapter(private val items: List<AnnouncementListItem>) :
@@ -52,24 +58,51 @@ class AnnouncementAdapter(private val items: List<AnnouncementListItem>) :
     }
 
     class DateHeaderVH(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        private val dateView = itemView.findViewById<TextView>(R.id.dateTitle)
+        private val dateView: TextView = itemView.findViewById(R.id.dateTitle)
 
-        fun bind(date: java.time.LocalDate) {
+        fun bind(date: LocalDate) {
             dateView.text = date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
         }
     }
 
     class AnnouncementVH(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        private val title = itemView.findViewById<TextView>(R.id.title)
-        private val subtitle = itemView.findViewById<TextView>(R.id.subtitle)
-        private val time = itemView.findViewById<TextView>(R.id.time)
-        private val dot = itemView.findViewById<View>(R.id.colorDot)
+        private val title: TextView = itemView.findViewById(R.id.title)
+        private val subtitle: TextView = itemView.findViewById(R.id.subtitle)
+        private val time: TextView = itemView.findViewById(R.id.time)
+        private val dot: View = itemView.findViewById(R.id.vSubjectIndicator)
 
         fun bind(a: Announcement) {
             title.text = a.title
             subtitle.text = "${a.className} (${a.category.name})"
             time.text = a.time.format(DateTimeFormatter.ofPattern("HH:mm"))
             dot.backgroundTintList = ColorStateList.valueOf(a.colorIdentifier)
+
+            itemView.setOnClickListener {
+                val context = itemView.context
+                val intent = when (a.category) {
+                    AnnouncementCategory.ASSIGNMENT,
+                    AnnouncementCategory.QUIZ,
+                    AnnouncementCategory.MIDTERM_EXAM,  // <-- added
+                    AnnouncementCategory.FINAL_EXAM     // <-- added
+                        -> {
+                        Intent(context, ActivitySpecificAssessment::class.java).apply {
+                            putExtra("classId", a.classId)
+                            putExtra("assessmentId", a.id)
+                        }
+                    }
+                    AnnouncementCategory.CLASS_MATERIAL -> {
+                        Intent(context, ActivitySpecificClass_ClassMaterial::class.java).apply {
+                            putExtra("CLASSROOM_ID", a.classId)
+                        }
+                    }
+                    else -> {
+                        Toast.makeText(context, "Unknown Announcement Category", Toast.LENGTH_SHORT).show()
+                        return@setOnClickListener
+                    }
+                }
+                context.startActivity(intent)
+            }
+
         }
     }
 }

@@ -6,14 +6,12 @@ plugins {
 
 android {
     namespace = "com.example.schoolapplication"
-    compileSdk {
-        version = release(36)
-    }
+    compileSdk = 36  // Updated to a stable version
 
     defaultConfig {
         applicationId = "com.example.schoolapplication"
         minSdk = 26
-        targetSdk = 36
+        targetSdk = 36  // Updated to match compileSdk version
         versionCode = 1
         versionName = "1.0"
 
@@ -29,13 +27,16 @@ android {
             )
         }
     }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+
     kotlinOptions {
         jvmTarget = "11"
     }
+
     buildFeatures {
         compose = true
     }
@@ -57,6 +58,9 @@ dependencies {
     implementation(libs.androidx.recyclerview)
     implementation(libs.androidx.activity)
     implementation(libs.androidx.constraintlayout)
+    implementation("com.github.bumptech.glide:glide:4.15.1")
+    implementation("com.squareup.picasso:picasso:2.71828")
+// Updated to latest Glide version
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
