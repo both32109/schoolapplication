@@ -11,17 +11,22 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.schoolapplication.R
 import com.example.schoolapplication.models.Assessment
 import com.example.schoolapplication.models.Classroom
+import com.example.schoolapplication.repositories.ClassroomRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class ClassesExpandableAdapter(
     private val classes: List<Classroom>,
     private val onAssessmentClick: (Classroom, Assessment) -> Unit
 ) : RecyclerView.Adapter<ClassesExpandableAdapter.ClassViewHolder>() {
 
-    class ClassViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val tvSubjectName: TextView = itemView.findViewById(R.id.tvSubjectName)
-        val ivToggle: ImageView = itemView.findViewById(R.id.ivToggle)
-        val rvAssessments: RecyclerView = itemView.findViewById(R.id.rv_assessments)
-        val vSubjectIndicator: View = itemView.findViewById(R.id.vSubjectIndicator) // Colored circle
+    inner class ClassViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+        val title: TextView = view.findViewById(R.id.tvSubjectName)
+        val indicator: View = view.findViewById(R.id.vSubjectIndicator)
+        val toggle: ImageView = view.findViewById(R.id.ivToggle)
+        val card: View = view.findViewById(R.id.cardSubject)
+        val rvAssessments: RecyclerView = view.findViewById(R.id.rv_assessments)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ClassViewHolder {
@@ -31,61 +36,75 @@ class ClassesExpandableAdapter(
     }
 
     override fun onBindViewHolder(holder: ClassViewHolder, position: Int) {
-        val classItem = classes[position]
+        val classroom = classes[position]
 
-        holder.tvSubjectName.text = classItem.name
+        holder.title.text = classroom.name
+        holder.indicator.setBackgroundColor(classroom.color_identifier)
 
-        // Set the classroom color as the background color of the subject indicator
-        holder.vSubjectIndicator.setBackgroundColor(classItem.color_identifier)
+        // 🔑 ALWAYS set layout manager
+        holder.rvAssessments.layoutManager =
+            LinearLayoutManager(holder.itemView.context)
 
-        // Handle visibility of assessments
-        holder.rvAssessments.visibility = if (classItem.isExpanded) View.VISIBLE else View.GONE
+        // 🔑 IMMEDIATE UI STATE
+        holder.toggle.rotation = if (classroom.isExpanded) 180f else 0f
+        holder.rvAssessments.visibility =
+            if (classroom.isExpanded) View.VISIBLE else View.GONE
 
-        holder.ivToggle.setImageResource(
-            if (classItem.isExpanded) R.drawable.ic_minus else R.drawable.ic_expand_35
-        )
+        // 🔑 CLEAR recycled content IMMEDIATELY
+        holder.rvAssessments.adapter = null
 
-        // Set up assessments RecyclerView
-        val unsubmitted = classItem.assessments
-            .filter { it.studentSubmission == null }
-            .sortedByDescending { it.dueDate }
-            .take(3)
-
-        holder.rvAssessments.layoutManager = LinearLayoutManager(holder.itemView.context)
-        holder.rvAssessments.adapter = AssessmentAdapter(
-            unsubmitted.map { it to classItem }.toMutableList()
-        ) { _, assessment ->
-            onAssessmentClick(classItem, assessment)
+        if (classroom.isExpanded) {
+            loadAssessments(holder, classroom)
         }
 
-        // Toggle expand functionality
-        holder.ivToggle.setOnClickListener {
-            if (unsubmitted.isEmpty()) {
-                Toast.makeText(
-                    holder.itemView.context,
-                    "There are no new assessments",
-                    Toast.LENGTH_SHORT
-                ).show()
-            } else {
-                classItem.isExpanded = !classItem.isExpanded
-                notifyItemChanged(position)
+        holder.card.setOnClickListener {
+            // Collapse all others
+            classes.forEachIndexed { index, c ->
+                if (c.isExpanded && c.id != classroom.id) {
+                    c.isExpanded = false
+                    notifyItemChanged(index)
+                }
             }
-        }
 
-        holder.tvSubjectName.setOnClickListener {
-            if (unsubmitted.isEmpty()) {
+            classroom.isExpanded = !classroom.isExpanded
+            notifyItemChanged(position)
+        }
+    }
+
+    private fun loadAssessments(holder: ClassViewHolder, classroom: Classroom) {
+        val expectedClassId = classroom.id
+
+        CoroutineScope(Dispatchers.Main).launch {
+            val assessments =
+                ClassroomRepository.getUnsubmittedAssessments(classroom.id)
+                    .sortedBy { it.dueDate }
+                    .take(3)
+
+            // 🚨 ViewHolder reused or collapsed → ABORT
+            if (!classroom.isExpanded || expectedClassId != classroom.id) return@launch
+
+            val context = holder.itemView.context
+            if (assessments.isEmpty()) {
                 Toast.makeText(
-                    holder.itemView.context,
-                    "There are no new assessments",
+                    context,
+                    "No new assessments",
                     Toast.LENGTH_SHORT
                 ).show()
-            } else {
-                classItem.isExpanded = !classItem.isExpanded
-                notifyItemChanged(position)
+
+                holder.rvAssessments.visibility = View.GONE
+                return@launch
             }
+
+            holder.rvAssessments.adapter =
+                AssessmentExpandableAdapter(
+                    assessments,
+                    classroom.name,
+                    classroom.color_identifier
+                ) { assessment ->
+                    onAssessmentClick(classroom, assessment)
+                }
         }
     }
 
     override fun getItemCount(): Int = classes.size
 }
-

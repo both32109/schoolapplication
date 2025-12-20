@@ -13,9 +13,13 @@ fun Assessment.toAnnouncement(c: Classroom): Announcement {
             AssessmentType.MIDTERM_EXAM -> AnnouncementCategory.MIDTERM_EXAM
             AssessmentType.FINAL_EXAM -> AnnouncementCategory.FINAL_EXAM
         },
-        time = dueDate
+        time = dueDate,
+
+        // ✅ REQUIRED for ActivitySpecificAssessment
+        assessmentId = id
     )
 }
+
 
 fun ClassMaterial.toAnnouncement(c: Classroom): Announcement {
     return Announcement(
@@ -28,3 +32,53 @@ fun ClassMaterial.toAnnouncement(c: Classroom): Announcement {
         time = uploadDate
     )
 }
+
+fun Submission.toTeacherAnnouncement(
+    c: Classroom,
+    assessmentId: String,
+    assessmentTitle: String
+): Announcement {
+
+    val name = studentName ?: "A student"
+
+    return Announcement(
+        id = "SUB_$id",
+        classId = c.id,
+        className = c.name,
+        colorIdentifier = c.color_identifier,
+        title = "$name submitted $assessmentTitle", // ✅ HERE
+        category = AnnouncementCategory.SUBMISSION,
+        time = submittedAt!!,
+        assessmentId = assessmentId,
+        submissionId = id,
+        studentId = studentId
+    )
+}
+
+
+fun Submission.toGradedAnnouncement(
+    c: Classroom,
+    assessmentId: String,
+    assessmentTitle: String
+): Announcement {
+    return Announcement(
+        id = "GRADED_$id",
+        classId = c.id,
+        className = c.name,
+        colorIdentifier = c.color_identifier,
+        title = "$assessmentTitle graded",
+        category = AnnouncementCategory.GRADED,
+        time = gradedAt!!,
+
+        assessmentId = assessmentId,
+        submissionId = id,
+        studentId = studentId
+    )
+}
+
+
+
+
+
+
+

@@ -3,22 +3,38 @@ package com.example.schoolapplication.utils
 import com.example.schoolapplication.models.*
 
 fun calculateCategoryTotals(assessments: List<Assessment>): List<CategoryTotal> {
-    // Initialize all categories with zero scores
-    val categories = mutableMapOf(
+
+    // 1. Initialize categories
+    val categories = linkedMapOf(
         AssessmentType.ASSIGNMENT to CategoryTotal("Assignment", 0, 0),
         AssessmentType.QUIZ to CategoryTotal("Quiz", 0, 0),
         AssessmentType.MIDTERM_EXAM to CategoryTotal("Midterm Exam", 0, 0),
         AssessmentType.FINAL_EXAM to CategoryTotal("Final Exam", 0, 0)
     )
 
-    // Sum scores for each category
+    // 2. Aggregate scores
     assessments.forEach { assessment ->
-        val categoryTotal = categories[assessment.type] ?: return@forEach
-        categoryTotal.total += assessment.maxScore
-        categoryTotal.earned += assessment.studentSubmission?.score ?: 0
+        val category = categories[assessment.type] ?: return@forEach
+
+        // Always count max score
+        category.total += assessment.maxScore
+
+        // Earned score:
+        // - submitted & graded → score
+        // - submitted but ungraded → 0
+        // - unsubmitted → 0
+        category.earned += assessment.studentSubmission?.score ?: 0
     }
 
-    return categories.values.toList()
+    // 3. Compute overall
+    val overallTotal = CategoryTotal(
+        name = "Overall",
+        earned = categories.values.sumOf { it.earned },
+        total = categories.values.sumOf { it.total }
+    )
+
+    // 4. Return list with Overall at the bottom
+    return categories.values.toList() + overallTotal
 }
 
 
@@ -29,5 +45,19 @@ fun formatScore(earned: Int?, total: Int): String {
         "— / $total"
     } else {
         "$earned / $total"
+    }
+}
+
+fun mapAssessmentsForStudent(
+    assessments: List<Assessment>,
+    studentId: String
+): List<Assessment> {
+    return assessments.map { assessment ->
+        val submission = assessment.submissions
+            ?.firstOrNull { it.studentId == studentId }
+
+        assessment.copy(
+            studentSubmission = submission
+        )
     }
 }

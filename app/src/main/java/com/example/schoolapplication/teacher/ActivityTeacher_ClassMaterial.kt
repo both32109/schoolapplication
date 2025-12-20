@@ -2,20 +2,25 @@ package com.example.schoolapplication.teacher
 
 import android.os.Bundle
 import android.widget.ImageView
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.schoolapplication.R
 import com.example.schoolapplication.adapter.ClassMaterialAdapter
 import com.example.schoolapplication.models.ClassMaterial
 import com.example.schoolapplication.repositories.ClassroomRepository
+import com.example.schoolapplication.utils.IntentKeys
+import kotlinx.coroutines.launch
 
 class ActivityTeacher_ClassMaterial : ComponentActivity() {
 
     private lateinit var adapter: ClassMaterialAdapter
     private lateinit var rvMaterials: RecyclerView
     private lateinit var ivBack: ImageView
+    private lateinit var classroomId: String
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -25,25 +30,48 @@ class ActivityTeacher_ClassMaterial : ComponentActivity() {
         rvMaterials = findViewById(R.id.rv_materials)
         ivBack = findViewById(R.id.iv_back)
 
-        ClassroomRepository.populateMockData()
+        classroomId = intent.getStringExtra(IntentKeys.EXTRA_CLASS_ID) ?: return finishWithError("No classroom ID")
 
-        val classroomId = intent.getStringExtra("CLASSROOM_ID") ?: "c1"
+        setupRecyclerView(emptyList())
+        loadMaterials()
 
-        val classroom = ClassroomRepository.getClassroomById(classroomId)
-            ?: return finishWithError("Classroom not found")
+        ivBack.setOnClickListener { finish() }
+    }
 
-        val materials: List<ClassMaterial> = classroom.materials.sortedByDescending { it.uploadDate }
-
+    private fun setupRecyclerView(materials: List<ClassMaterial>) {
         adapter = ClassMaterialAdapter(
             items = materials,
             onClick = { openMaterial(it) },
-            onDelete = { ClassroomRepository.deleteMaterial(classroomId, it.id); rvMaterials.adapter?.notifyDataSetChanged() }
+            onDelete = { material ->
+                lifecycleScope.launch {
+                    try {
+                        ClassroomRepository.deleteMaterial(classroomId, material.id)
+                        loadMaterials() // Refresh the list after deletion
+                    } catch (e: Exception) {
+                        Toast.makeText(this@ActivityTeacher_ClassMaterial, "Failed to delete material", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
         )
-
         rvMaterials.layoutManager = LinearLayoutManager(this)
         rvMaterials.adapter = adapter
+    }
 
-        ivBack.setOnClickListener { finish() }
+    private fun loadMaterials() {
+        lifecycleScope.launch {
+            try {
+                val materials = ClassroomRepository.getMaterials(classroomId)
+                    .sortedByDescending { it.uploadDate }
+
+                if (materials.isEmpty()) {
+                    Toast.makeText(this@ActivityTeacher_ClassMaterial, "No materials available", Toast.LENGTH_SHORT).show()
+                }
+
+                adapter.updateData(materials)
+            } catch (e: Exception) {
+                finishWithError("Failed to load materials: ${e.message}")
+            }
+        }
     }
 
     private fun openMaterial(material: ClassMaterial) {
@@ -51,7 +79,7 @@ class ActivityTeacher_ClassMaterial : ComponentActivity() {
     }
 
     private fun finishWithError(msg: String) {
-        android.widget.Toast.makeText(this, msg, android.widget.Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         finish()
     }
 }

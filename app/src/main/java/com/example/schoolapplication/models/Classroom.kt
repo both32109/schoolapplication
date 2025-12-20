@@ -1,27 +1,22 @@
 package com.example.schoolapplication.models
 
+import com.google.gson.annotations.SerializedName
 import java.io.Serializable
 
-class Classroom(
+data class Classroom(
+    @SerializedName("_id")
     val id: String,
     val name: String,
-    val teacher: Teacher,
-    val color_identifier: Int, // store as an Android color int
+
+    val teacher: Teacher? = null,
+
+    @SerializedName("colorIdentifier")
+    val color_identifier: Int,
+    val materials: List<ClassMaterial> = emptyList(),
+    val assessments: List<Assessment> = emptyList(),
+
+    val students: List<Student> = emptyList(),
+    // ✅ UI STATE (NOT sent to server)
+    @Transient
     var isExpanded: Boolean = false
-) : Serializable {
-    val students = mutableListOf<Student>()
-    val materials = mutableListOf<ClassMaterial>()
-    val assessments = mutableListOf<Assessment>()
-
-    fun addMaterial(material: ClassMaterial) {
-        materials.add(material)
-    }
-
-    fun addAssessment(assessment: Assessment) {
-        assessments.add(assessment)
-    }
-
-    fun enrollStudent(student: Student) {
-        students.add(student)
-    }
-}
+) : Serializable

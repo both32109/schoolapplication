@@ -1,19 +1,29 @@
 package com.example.schoolapplication.models
 
-
+import com.google.gson.annotations.SerializedName
 import java.io.Serializable
 import java.time.LocalDateTime
 
 data class Assessment(
-    val id: String = "",
-    val title: String = "",
+    @SerializedName("_id")
+    val id: String,
+    val title: String,
     val type: AssessmentType,
-    val instructions: String = "",
-    val dueDate: LocalDateTime = LocalDateTime.now(),
-    val attachmentUrl: String? = null, // e.g. PDF, Google Form link, etc.
-    val maxScore: Int = 0,
+    val instructions: String,
 
-    // Student-specific fields
-    var studentSubmission: Submission? = null,
-    var announcement: Announcement? = null
+    @SerializedName("createdAt")
+    val createdAt: String?,
+    val dueDate: LocalDateTime,
+    val attachmentUrl: String?,
+    val maxScore: Int,
+
+    // 👨‍🎓 student-only
+    var studentSubmission: Submission?,
+
+    // 👨‍🏫 teacher-only
+    var submissions: List<Submission>? = emptyList(),
+
+    val submissionCount: Int? = null,
+    val totalStudents: Int? = null
 ) : Serializable
+

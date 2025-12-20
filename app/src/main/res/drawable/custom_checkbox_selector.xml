@@ -4,4 +4,6 @@
     <item android:state_checked="true" android:drawable="@drawable/ic_checkbox_checked" />
     <!-- Default unchecked state -->
     <item android:drawable="@drawable/ic_checkbox_unchecked" />
+
+
 </selector>

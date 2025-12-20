@@ -1,188 +1,516 @@
 package com.example.schoolapplication.repositories
 
-import com.example.schoolapplication.R
+import android.content.Context
+import android.net.Uri
+import android.util.Log
 import com.example.schoolapplication.models.*
-import com.example.schoolapplication.utils.calculateCategoryTotals
+import com.example.schoolapplication.network.RetrofitClient
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import java.time.LocalDateTime
 
 object ClassroomRepository {
 
-    private val classrooms = mutableListOf<Classroom>()
+    private val api = RetrofitClient.api
     private var currentStudent: Student? = null
 
-    // -----------------------------
-    // Student helpers
-    // -----------------------------
-    fun setCurrentStudent(student: Student) {
-        currentStudent = student
+
+    /* ---------- USER ---------- */
+
+    suspend fun updateProfile(
+        name: String,
+        email: String,
+        password: String?
+    ) {
+        val id = UserSession.userId ?: return
+
+        val body = mutableMapOf(
+            "name" to name,
+            "email" to email
+        )
+
+        if (!password.isNullOrBlank()) {
+            body["password"] = password
+        }
+
+        if (UserSession.role == "STUDENT") {
+            api.updateStudent(id, body)
+        } else {
+            api.updateTeacher(id, body)
+        }
+
+        UserSession.userName = name
     }
+
+    suspend fun fetchAndSetCurrentUser(studentId: String): Student? =
+        withContext(Dispatchers.IO) {
+            try {
+                val student = api.getStudentById(studentId)
+                currentStudent = student
+                student
+            } catch (e: retrofit2.HttpException) {
+                null
+            } catch (e: Exception) {
+                null
+            }
+        }
 
     fun getCurrentStudent(): Student? = currentStudent
 
-    // -----------------------------
-    // Classroom helpers
-    // -----------------------------
-    fun getClassroomById(id: String): Classroom? {
-        return classrooms.find { it.id == id }
+
+    /* ---------- CLASSROOMS ---------- */
+
+    suspend fun getAllClassrooms(): List<Classroom> {
+        return currentStudent?.classesEnrolled ?: emptyList()
     }
 
-    fun addClassroom(classroom: Classroom) {
-        classrooms.add(classroom)
+    // TEACHER
+    suspend fun getTeacherClasses(): List<Classroom> {
+        val teacherId = UserSession.userId ?: return emptyList()
+
+        return withContext(Dispatchers.IO) {
+            try {
+                api.getTeacherClassrooms(teacherId)
+            } catch (e: Exception) {
+                Log.e("TEACHER_CLASSES", "Failed to load classes", e)
+                emptyList()
+            }
+        }
     }
 
-    fun getAllClassrooms(): List<Classroom> = classrooms
-
-    // -----------------------------
-    // Materials
-    // -----------------------------
-    fun addMaterial(classroomId: String, material: ClassMaterial) {
-        getClassroomById(classroomId)?.addMaterial(material)
+    suspend fun getTeacherById(teacherId: String): Teacher? {
+        return withContext(Dispatchers.IO) {
+            try {
+                api.getTeacherById(teacherId)
+            } catch (e: Exception) {
+                null
+            }
+        }
     }
 
-    fun deleteMaterial(classroomId: String, materialId: String) {
-        getClassroomById(classroomId)
-            ?.materials
-            ?.removeIf { it.id == materialId }
+
+    suspend fun addStudentToClassroom(
+        classroomId: String,
+        studentEmail: String
+    ) {
+        withContext(Dispatchers.IO) {
+            api.addStudentToClassroom(
+                classroomId,
+                mapOf("email" to studentEmail)
+            )
+        }
     }
 
-    // -----------------------------
-    // Assessments
-    // -----------------------------
-    fun getUnsubmittedAssessments(classroomId: String): List<Assessment> {
-        return getClassroomById(classroomId)
-            ?.assessments
-            ?.filter { it.studentSubmission == null }
-            ?: emptyList()
+    suspend fun removeStudentFromClassroom(
+        classroomId: String,
+        studentId: String
+    ): Boolean {
+        return withContext(Dispatchers.IO) {
+            try {
+                val response = api.removeStudentFromClassroom(classroomId, studentId)
+                response.isSuccessful
+            } catch (e: Exception) {
+                false
+            }
+        }
     }
 
-    fun getAllUnsubmittedAssessments(): List<Pair<Assessment, Classroom?>> {
-        return classrooms.flatMap { classroom ->
+
+    suspend fun getClassroomById(classroomId: String): Classroom? {
+        return withContext(Dispatchers.IO) {
+            try {
+                if (UserSession.role == "STUDENT") {
+                    val studentId = currentStudent?.id ?: return@withContext null
+                    api.getClassroomById(classroomId, studentId)
+                } else {
+                    // ✅ TEACHER PATH
+                    api.getClassroomByIdTeacher(classroomId)
+                }
+            } catch (e: Exception) {
+                null
+            }
+        }
+    }
+
+
+    suspend fun getAllClassroomsWithDetails(): List<Classroom> {
+        return when (UserSession.role) {
+
+            "STUDENT" -> {
+                val student = currentStudent ?: return emptyList()
+                student.classesEnrolled.mapNotNull { getClassroomById(it.id) }
+            }
+
+            "TEACHER" -> {
+                getTeacherClasses().mapNotNull { getClassroomById(it.id) }
+            }
+
+            else -> emptyList()
+        }
+    }
+
+    suspend fun deleteClassroom(classroomId: String): Boolean {
+        return withContext(Dispatchers.IO) {
+            try {
+                val response = api.deleteClassroom(classroomId)
+                response.isSuccessful
+            } catch (e: Exception) {
+                Log.e("DELETE_CLASS", "Failed", e)
+                false
+            }
+        }
+    }
+
+
+    suspend fun createClass(
+        name: String,
+        colorIdentifier: Int
+    ): Classroom? {
+        val teacherId = UserSession.userId ?: return null
+
+        return withContext(Dispatchers.IO) {
+            try {
+                api.createClassroom(
+                    teacherId,
+                    CreateClassRequest(name, colorIdentifier)
+                )
+            } catch (e: Exception) {
+                Log.e("CREATE_CLASS", "Failed", e)
+                null
+            }
+        }
+    }
+
+
+    /* ---------- ASSESSMENTS ---------- */
+
+    suspend fun getAssessments(classroomId: String): List<Assessment> {
+        return withContext(Dispatchers.IO) {
+            try {
+                when (UserSession.role) {
+                    "STUDENT" -> {
+                        val studentId = currentStudent?.id ?: return@withContext emptyList()
+                        api.getAssessments(
+                            classroomId = classroomId,
+                            studentId = studentId,
+                            role = "STUDENT"
+                        )
+                    }
+
+                    "TEACHER" -> {
+                        api.getAssessments(
+                            classroomId = classroomId,
+                            studentId = null,
+                            role = "TEACHER"
+                        )
+                    }
+
+                    else -> emptyList()
+                }
+            } catch (e: Exception) {
+                emptyList()
+            }
+        }
+    }
+
+    suspend fun createAssessment(
+        classroomId: String,
+        request: CreateAssessmentRequest
+    ): Assessment? {
+        return withContext(Dispatchers.IO) {
+            try {
+                api.createAssessment(classroomId, request)
+            } catch (e: Exception) {
+                Log.e("CREATE_ASSESSMENT", "Failed to create assessment", e)
+                null
+            }
+        }
+    }
+
+    suspend fun updateAssessment(
+        classroomId: String,
+        assessmentId: String,
+        request: UpdateAssessmentRequest
+    ): Assessment? {
+        return withContext(Dispatchers.IO) {
+            try {
+                api.updateAssessment(classroomId, assessmentId, request)
+            } catch (e: Exception) {
+                null
+            }
+        }
+    }
+
+    suspend fun getAssessmentById(
+        classroomId: String,
+        assessmentId: String
+    ): Assessment? {
+        return withContext(Dispatchers.IO) {
+            try {
+                api.getAssessmentById(classroomId, assessmentId)
+            } catch (e: Exception) {
+                null
+            }
+        }
+    }
+
+    suspend fun gradeSubmission(
+        submissionId: String,
+        score: Int,
+        comment: String
+    ) {
+        withContext(Dispatchers.IO) {
+            api.gradeSubmission(
+                submissionId,
+                GradeSubmissionRequest(score, comment)
+            )
+        }
+    }
+
+
+
+    suspend fun deleteAssessment(
+        classroomId: String,
+        assessmentId: String
+    ): Boolean {
+        return withContext(Dispatchers.IO) {
+            try {
+                val response = api.deleteAssessment(classroomId, assessmentId)
+                response.isSuccessful
+            } catch (e: Exception) {
+                Log.e("DELETE_ASSESSMENT", "Failed", e)
+                false
+            }
+        }
+    }
+
+
+
+    // TEACHER: Home page assessment preview (all classes, max 5)
+    suspend fun getAllAssessmentsForTeacher(): List<Pair<Assessment, Classroom>> {
+
+        val classrooms = getAllClassroomsWithDetails()
+
+        return classrooms
+            .flatMap { classroom ->
+                classroom.assessments.map { assessment ->
+                    assessment to classroom
+                }
+            }
+            .sortedByDescending { it.first.dueDate }
+            .take(5)
+    }
+
+    suspend fun getUnsubmittedAssessments(classroomId: String): List<Assessment> {
+        val now = LocalDateTime.now()
+        return getAssessments(classroomId).filter {
+            it.studentSubmission == null && it.dueDate.isAfter(now)
+        }
+    }
+
+
+    suspend fun getAllUnsubmittedAssessments(): List<Pair<Assessment, Classroom>> {
+        return getAllClassroomsWithDetails().flatMap { classroom ->
             classroom.assessments
                 .filter { it.studentSubmission == null }
                 .map { it to classroom }
         }
     }
 
-    // -----------------------------
-    // Grades screen
-    // -----------------------------
-    fun getGradeScreenData(classroomId: String): GradeScreenData? {
-        val classroom = getClassroomById(classroomId) ?: return null
-        return GradeScreenData(
-            className = classroom.name,
-            categoryTotals = calculateCategoryTotals(classroom.assessments)
+    suspend fun getAllAnnouncements(): List<Announcement> {
+        return when (UserSession.role) {
+            "TEACHER" -> getTeacherAnnouncements()
+            else -> getStudentAnnouncements()
+        }
+    }
+
+    suspend fun getClassAnnouncements(classroomId: String): List<Announcement> {
+        return when (UserSession.role) {
+            "TEACHER" -> getTeacherAnnouncements(classroomId)
+            else -> {
+                val classroom = getClassroomById(classroomId) ?: return emptyList()
+                getStudentAnnouncements(classroom)
+            }
+        }
+    }
+
+
+
+    private suspend fun getStudentAnnouncements(
+        classroom: Classroom? = null
+    ): List<Announcement> {
+
+        val classrooms =
+            if (classroom != null) listOf(classroom)
+            else getAllClassroomsWithDetails()
+
+        return classrooms.flatMap { c ->
+
+            val materials = c.materials.map { it.toAnnouncement(c) }
+
+            val assessments = c.assessments.map { it.toAnnouncement(c) }
+
+            val graded = c.assessments
+                .mapNotNull { assessment ->
+                    assessment.studentSubmission
+                        ?.takeIf { it.score != null && it.gradedAt != null }
+                        ?.toGradedAnnouncement(
+                            c = c,
+                            assessmentId = assessment.id,     // ✅ KEY FIX
+                            assessmentTitle = assessment.title
+                        )
+
+                }
+
+            materials + assessments + graded
+        }
+    }
+
+    suspend fun getAssessmentWithSubmission(
+        classroomId: String,
+        assessmentId: String,
+        submissionId: String
+    ): Pair<Assessment, Submission>? {
+
+        return withContext(Dispatchers.IO) {
+            try {
+                val res = api.getAssessmentSubmission(
+                    classroomId,
+                    assessmentId,
+                    submissionId
+                )
+                res.assessment to res.submission
+            } catch (e: Exception) {
+                null
+            }
+        }
+    }
+
+
+    //Single classroom
+    private suspend fun getTeacherAnnouncements(
+        classroomId: String
+    ): List<Announcement> {
+
+        val classroom = api.getClassroomByIdTeacher(classroomId)
+
+        return classroom.assessments.flatMap { assessment ->
+            assessment.submissions.orEmpty().map { submission ->
+                submission.toTeacherAnnouncement(
+                    c = classroom,
+                    assessmentId = assessment.id,
+                    assessmentTitle = assessment.title
+                )
+            }
+        }
+    }
+
+
+
+    //All classes
+    private suspend fun getTeacherAnnouncements(): List<Announcement> {
+        val classrooms = getAllClassroomsWithDetails()
+
+        return classrooms.flatMap { classroom ->
+            getTeacherAnnouncements(classroom.id)
+        }
+    }
+
+
+
+
+    /* ---------- MATERIALS ---------- */
+
+    suspend fun getMaterials(classroomId: String): List<ClassMaterial> {
+        return api.getMaterials(classroomId)
+    }
+
+    suspend fun deleteMaterial(classroomId: String, materialId: String) {
+        val res = api.deleteMaterial(classroomId, materialId)
+        if (!res.isSuccessful) {
+            throw Exception("Delete failed")
+        }
+    }
+
+
+    suspend fun addMaterial(
+        classroomId: String,
+        title: String,
+        fileUrl: String,
+        fileType: FileType
+    ) {
+        api.addMaterial(
+            classroomId,
+            AddMaterialRequest(
+                title = title,
+                fileUrl = fileUrl,
+                fileType = fileType.name,
+                uploaderName = "Teacher"
+            )
         )
     }
 
-    // -----------------------------
-    // Mock data population
-    // -----------------------------
-    fun populateMockData() {
+    suspend fun uploadMaterial(
+        classroomId: String,
+        uri: Uri,
+        title: String,
+        fileType: FileType,
+        context: Context
+    ) {
+        val inputStream = context.contentResolver.openInputStream(uri)!!
+        val bytes = inputStream.readBytes()
 
-        // Teachers
-        // Mock teachers
-        val teacher1 = Teacher("T1", "Mr. Lim", "lim@school.com")
-        val teacher2 = Teacher("T2", "Ms. Tan", "tan@school.com", "drawable://${R.drawable.ic_custom_pfp}")
-        val teacher3 = Teacher("T3", "Mr. Cruz", "cruz@school.com","drawable://${R.drawable.ic_custom_pfp_2}")
-        val teacher4 = Teacher("T4", "Mrs. Reyes", "reyes@school.com", "drawable://${R.drawable.ic_custom_pfp_2}")
-        val teacher5 = Teacher("T5", "Ms. Ortega", "ortega@school.com")
+        val requestFile =
+            bytes.toRequestBody("application/octet-stream".toMediaType())
+
+        val fileName = uri.lastPathSegment ?: "material"
+
+        val body = MultipartBody.Part.createFormData(
+            "file",
+            fileName,
+            requestFile
+        )
 
 
-        // Students
-        val student1 = Student("S1", "John Doe", "john.doe@example.com")
-        val student2 = Student("S2", "Jane Smith", "jane.smith@example.com", "https://example.com/student2.jpg")
+        api.uploadMaterial(
+            classroomId,
+            body,
+            title.toRequestBody("text/plain".toMediaType()),
+            fileType.name.toRequestBody("text/plain".toMediaType()),
+            "Teacher".toRequestBody("text/plain".toMediaType())
+        )
+    }
 
-        setCurrentStudent(student1)
+    // STUDENT home preview (max 5)
+    suspend fun getStudentAssessmentPreview(classroomId: String): List<Assessment> {
+        val now = LocalDateTime.now()
 
-        // Classrooms
-        val class1 = Classroom("C1", "Mathematics", teacher1, 0xFFEF5350.toInt())
-        val class2 = Classroom("C2", "Science", teacher2, 0xFF42A5F5.toInt())
-        val class3 = Classroom("C3", "English", teacher3, 0xFFFFCA28.toInt())
-        val class4 = Classroom("C4", "History", teacher4, 0xFFAB47BC.toInt())
-        val class5 = Classroom("C5", "Computer Studies", teacher5, 0xFF26A69A.toInt())
-
-        // Enroll students
-        student1.classesEnrolled.addAll(listOf(class1, class2, class3, class4, class5))
-        student2.classesEnrolled.addAll(listOf(class4, class5))
-
-        // -----------------------------
-        // Helper: Add 4 assessments per class with partial submissions
-        // -----------------------------
-        fun addAssessments(classroom: Classroom, prefix: String) {
-            val assessments = listOf(
-                Assessment(
-                    id = "${classroom.id}_${prefix}1",
-                    title = "$prefix Assignment",
-                    type = AssessmentType.ASSIGNMENT,
-                    instructions = "Complete the assignment",
-                    dueDate = LocalDateTime.now().plusDays(2),
-                    maxScore = 20
-                ),
-                Assessment(
-                    id = "${classroom.id}_${prefix}2",
-                    title = "$prefix Quiz",
-                    type = AssessmentType.QUIZ,
-                    instructions = "Multiple-choice quiz",
-                    dueDate = LocalDateTime.now().plusDays(4),
-                    maxScore = 15
-                ),
-                Assessment(
-                    id = "${classroom.id}_${prefix}3",
-                    title = "$prefix Midterm Exam",
-                    type = AssessmentType.MIDTERM_EXAM,
-                    instructions = "Covers chapters 1-3",
-                    dueDate = LocalDateTime.now().plusDays(7),
-                    maxScore = 40
-                ),
-                Assessment(
-                    id = "${classroom.id}_${prefix}4",
-                    title = "$prefix Final Exam",
-                    type = AssessmentType.FINAL_EXAM,
-                    instructions = "Comprehensive exam",
-                    dueDate = LocalDateTime.now().plusDays(10),
-                    maxScore = 60
-                )
-            )
-
-            // Submit only Assignment & Quiz for mock data
-            assessments.forEach { assessment ->
-                if (assessment.type == AssessmentType.ASSIGNMENT) {
-                    assessment.studentSubmission = Submission(
-                        score = 16,
-                        submittedAt = LocalDateTime.now(),
-                        writtenAnswer = "Sample answer",
-                        comment = "Good work"
-                    )
-                } else if (assessment.type == AssessmentType.QUIZ) {
-                    assessment.studentSubmission = Submission(
-                        score = 10,
-                        submittedAt = LocalDateTime.now(),
-                        writtenAnswer = "Sample answer",
-                        comment = "Well done"
-                    )
-                }
-                // Midterm & Final remain unsubmitted (studentSubmission = null)
-                classroom.addAssessment(assessment)
+        return getAssessments(classroomId)
+            .filter {
+                it.studentSubmission == null && it.dueDate.isAfter(now)
             }
-        }
+            .sortedBy { it.dueDate }
+            .take(5)
+    }
 
-        // Add assessments for all classes
-        addAssessments(class1, "Math")
-        addAssessments(class2, "Science")
-        addAssessments(class3, "English")
-        addAssessments(class4, "History")
-        addAssessments(class5, "Computer")
+    // TEACHER home preview (max 5)
+    suspend fun getTeacherAssessmentPreview(classroomId: String): List<Assessment> {
+        return getAssessments(classroomId)
+            .sortedByDescending { it.dueDate }
+            .take(5)
+    }
 
-        // -----------------------------
-        // Class materials
-        // -----------------------------
-        class1.addMaterial(ClassMaterial("M1", "Math Tutorial Video", "Math Video Link", FileType.VIDEO, "Mr. Lim", LocalDateTime.now()))
-        class1.addMaterial(ClassMaterial("M2", "Math Assignment Sheet", "Math Sheet Link", FileType.PDF, "Mr. Lim", LocalDateTime.now()))
-        class2.addMaterial(ClassMaterial("M3", "Science Lab Manual", "Science Manual Link", FileType.PDF, "Ms. Tan", LocalDateTime.now()))
-        class3.addMaterial(ClassMaterial("M4", "English Reading List", "Reading List Link", FileType.PDF, "Mr. Cruz", LocalDateTime.now()))
-        class4.addMaterial(ClassMaterial("M5", "History Documentary", "Documentary Link", FileType.VIDEO, "Mrs. Reyes", LocalDateTime.now()))
-        class5.addMaterial(ClassMaterial("M6", "Computer Studies Guide", "Guide Link", FileType.PDF, "Ms. Ortega", LocalDateTime.now()))
 
-        classrooms.addAll(listOf(class1, class2, class3, class4, class5))
+
+    /* ---------- SUBMISSION ---------- */
+
+    suspend fun submitAssessment(
+        assessmentId: String,
+        submission: SubmissionRequest
+    ) {
+        api.submitAssessment(assessmentId, submission)
     }
 }

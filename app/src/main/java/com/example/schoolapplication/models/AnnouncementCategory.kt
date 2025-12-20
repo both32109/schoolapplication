@@ -5,5 +5,8 @@ enum class AnnouncementCategory {
     QUIZ,
     MIDTERM_EXAM,
     FINAL_EXAM,
-    CLASS_MATERIAL
+    CLASS_MATERIAL,
+    SUBMISSION,
+    GRADED // 👈 ADD
 }
+

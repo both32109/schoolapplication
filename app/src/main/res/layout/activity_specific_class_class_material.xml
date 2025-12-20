@@ -46,5 +46,19 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         tools:listitem="@layout/item_class_material" />
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fab_add_material"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="Add Class Material"
+        android:src="@drawable/ic_add_24"
+        android:visibility="visible"
+        app:tint="@android:color/white"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:backgroundTint="#1F2937"
+        android:layout_margin="20dp" />
+
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>

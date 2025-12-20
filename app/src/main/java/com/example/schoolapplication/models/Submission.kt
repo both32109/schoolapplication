@@ -1,14 +1,21 @@
 package com.example.schoolapplication.models
 
-import java.time.LocalDateTime
+import com.google.gson.annotations.SerializedName
 import java.io.Serializable
+import java.time.LocalDateTime
 
 data class Submission(
-    val submittedAt: LocalDateTime? = null,
-    val fileAttachments: List<String> = emptyList(), // URLs after upload (multiple 5 max)
-    val writtenAnswer: String? = null,
-    val comment: String? = null,
-    val score: Int? = null
+    @SerializedName("_id")
+    val id: String,
+    val studentId: String,
+    val studentName: String?,
+    val assessmentId: String, // ✅ STRING, not Assessment
+    val submittedAt: LocalDateTime?,
+    val gradedAt: LocalDateTime?,
+    val fileAttachments: List<String> = emptyList(),
+    val writtenAnswer: String?,
+    val comment: String?,
+    val score: Int?
 ) : Serializable
 
 

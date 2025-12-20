@@ -46,8 +46,8 @@
         <!-- Remove File (Shown only to teachers) -->
         <ImageView
             android:id="@+id/removeFileBtn"
-            android:layout_width="22dp"
-            android:layout_height="22dp"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
             android:src="@drawable/ic_close"
             android:layout_marginStart="10dp"
             app:tint="@color/black"

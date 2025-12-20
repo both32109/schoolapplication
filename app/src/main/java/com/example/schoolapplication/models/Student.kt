@@ -1,9 +1,13 @@
 package com.example.schoolapplication.models
 
+import com.google.gson.annotations.SerializedName
 import java.io.Serializable
 
-
-class Student(id: String, name: String, email: String, var profilePicture: String? = null) : User(id, name, email), Serializable {
-    val classesEnrolled = mutableListOf<Classroom>()
-}
-
+data class Student(
+    @SerializedName("_id")
+    val id: String,
+    val name: String,
+    val email: String,
+    val profilePicture: String?,
+    val classesEnrolled: List<Classroom> = emptyList()
+) : Serializable

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="App.TextInputLayout.Outlined"
+        parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+
+        <!-- Fix password dots -->
+        <item name="android:textColorPrimary">@android:color/black</item>
+        <item name="colorOnSurface">@android:color/black</item>
+
+        <!-- Optional -->
+        <item name="hintTextColor">@android:color/darker_gray</item>
+    </style>
+
+    <style name="StatusCard">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:gravity">center</item>
+        <item name="android:padding">12dp</item>
+    </style>
+
+    <!-- styles.xml -->
+    <style name="App.PopupMenu" parent="Widget.MaterialComponents.PopupMenu">
+        <item name="android:popupBackground">@drawable/bg_popup_menu</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+
+    <style name="StatusCount">
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="StatusLabel">
+        <item name="android:alpha">0.7</item>
+    </style>
+
+
+</resources>

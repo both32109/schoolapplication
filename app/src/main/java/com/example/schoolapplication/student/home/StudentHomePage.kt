@@ -5,99 +5,148 @@ import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.schoolapplication.R
 import com.example.schoolapplication.adapter.AssessmentAdapter
-import com.example.schoolapplication.models.Assessment
-import com.example.schoolapplication.models.Classroom
+import com.example.schoolapplication.universal.announcements.ActivityAllAnnouncements
+import com.example.schoolapplication.models.UserSession
 import com.example.schoolapplication.repositories.ClassroomRepository
-import com.example.schoolapplication.repositories.ClassroomRepository.getCurrentStudent
-import com.example.schoolapplication.student.assessments.ActivitySpecificAssessment
-import com.example.schoolapplication.student.home.targets.ActivityAllAnnouncements
-import com.example.schoolapplication.student.home.targets.ActivityAssessmentPage
-import com.example.schoolapplication.student.home.targets.ActivityClassesPage
+import com.example.schoolapplication.universal.assessments.ActivitySpecificAssessment
+import com.example.schoolapplication.student.home.targets.*
+import com.example.schoolapplication.universal.classes.ActivityClassesPage
+import com.example.schoolapplication.universal.settings.ActivitySettings
+import com.example.schoolapplication.utils.IntentKeys
 import com.example.schoolapplication.utils.ProfilePictureUtil.setProfilePicture
 import com.google.android.material.button.MaterialButton
+import kotlinx.coroutines.launch
+import java.time.LocalDateTime
 
 class StudentHomePage : ComponentActivity() {
 
-    private lateinit var rvLatestAssessments: RecyclerView
     private lateinit var adapter: AssessmentAdapter
-    private lateinit var ivStudentPfp: ImageView  // Profile Picture for Student
-    private lateinit var tvNoAssessments: TextView
-
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_student_homepage)
 
-        ClassroomRepository.populateMockData()
-
-        ivStudentPfp = findViewById(R.id.profile_image)  // Get the ImageView
-        tvNoAssessments = findViewById(R.id.tv_no_assessments)
-
-// Assuming you have a method to get the current student
-        val currentStudent = getCurrentStudent()  // Method to get the current student
-        setProfilePicture(ivStudentPfp, currentStudent)
+        val ivProfile = findViewById<ImageView>(R.id.profile_image)
+        val tvNoAssessments = findViewById<TextView>(R.id.tv_no_assessments)
+        val rvLatestAssessments = findViewById<RecyclerView>(R.id.rv_upcoming_assessments)
+        val tvStudentName = findViewById<TextView>(R.id.student_name)
 
 
-        // Buttons
-        findViewById<MaterialButton>(R.id.btn_classes).setOnClickListener {
-            startActivity(Intent(this, ActivityClassesPage::class.java))
-        }
-        findViewById<MaterialButton>(R.id.btn_assessments).setOnClickListener {
-            startActivity(Intent(this, ActivityAssessmentPage::class.java))
-        }
-        findViewById<MaterialButton>(R.id.btn_announcements).setOnClickListener {
-            startActivity(Intent(this, ActivityAllAnnouncements::class.java))
+        val studentId = UserSession.userId
+        if (studentId == null) {
+            Toast.makeText(this, "Session expired. Please login again.", Toast.LENGTH_LONG).show()
+            finish()
+            return
         }
 
-        // RecyclerView setup
-        rvLatestAssessments = findViewById(R.id.rv_upcoming_assessments)
-        rvLatestAssessments.layoutManager = LinearLayoutManager(this)
+        lifecycleScope.launch {
+            val studentId = UserSession.userId
+
+            if (studentId == null) {
+                Toast.makeText(this@StudentHomePage, "Session expired. Please log in again.", Toast.LENGTH_LONG).show()
+                finish()
+                return@launch
+            }
+
+            val student = ClassroomRepository.fetchAndSetCurrentUser(studentId)
+
+            tvStudentName.text = student?.name
+            setProfilePicture(ivProfile, student = student)
+            setupButtons()
+            setupRecyclerView(rvLatestAssessments)
+            loadLatestAssessments(rvLatestAssessments, tvNoAssessments)
+        }
+    }
+
+    private fun setupButtons() {
+        findViewById<MaterialButton>(R.id.btn_classes)
+            .setOnClickListener {
+                startActivity(Intent(this, ActivityClassesPage::class.java))
+            }
+
+        findViewById<MaterialButton>(R.id.btn_assessments)
+            .setOnClickListener {
+                startActivity(Intent(this, ActivityAssessmentPage::class.java))
+            }
+
+        findViewById<MaterialButton>(R.id.btn_announcements)
+            .setOnClickListener {
+                startActivity(Intent(this, ActivityAllAnnouncements::class.java))
+            }
+
+        findViewById<ImageView>(R.id.profile_image)
+            .setOnClickListener {
+                startActivity(Intent(this, ActivitySettings::class.java))
+            }
+    }
+
+    private fun setupRecyclerView(rv: RecyclerView) {
         adapter = AssessmentAdapter(mutableListOf()) { classroom, assessment ->
-            val intent = Intent(this, ActivitySpecificAssessment::class.java)
-            intent.putExtra("classId", classroom?.id)
-            intent.putExtra("assessmentId", assessment.id)
+
+            if (classroom == null) {
+                Toast.makeText(this, "Classroom not found", Toast.LENGTH_SHORT).show()
+                return@AssessmentAdapter
+            }
+
+            val intent = Intent(this, ActivitySpecificAssessment::class.java).apply {
+                putExtra(IntentKeys.EXTRA_CLASS_ID, classroom.id)
+                putExtra(IntentKeys.EXTRA_ASSESSMENT_ID, assessment.id)
+            }
             startActivity(intent)
         }
-        rvLatestAssessments.adapter = adapter
 
-        // Initial data load
-        loadLatestAssessments()
-
+        rv.layoutManager = LinearLayoutManager(this)
+        rv.adapter = adapter
     }
 
-    override fun onResume() {
-        super.onResume()
-        loadLatestAssessments()
-    }
+    private suspend fun loadLatestAssessments(
+        rv: RecyclerView,
+        emptyView: TextView
+    ) {
+        val now = LocalDateTime.now()
 
-    private fun loadLatestAssessments() {
-        val latestAssessments = getLatestUnsubmittedAssessments()
+        val latestAssessments = ClassroomRepository
+            .getAllUnsubmittedAssessments()
+            .filter { it.first.dueDate.isAfter(now) } // ✅ REMOVE past-due
+            .sortedBy { it.first.dueDate }            // soonest first
+            .take(5)
 
         if (latestAssessments.isEmpty()) {
-            rvLatestAssessments.visibility = View.GONE
-            tvNoAssessments.visibility = View.VISIBLE
+            rv.visibility = View.GONE
+            emptyView.visibility = View.VISIBLE
         } else {
-            rvLatestAssessments.visibility = View.VISIBLE
-            tvNoAssessments.visibility = View.GONE
+            rv.visibility = View.VISIBLE
+            emptyView.visibility = View.GONE
             adapter.updateAssessments(latestAssessments.toMutableList())
         }
     }
 
-    private fun getLatestUnsubmittedAssessments(): List<Pair<Assessment, Classroom?>> {
-        return ClassroomRepository.getAllClassrooms()
-            .flatMap { classroom ->
-                classroom.assessments
-                    .filter { it.studentSubmission == null }  // Only unsubmitted
-                    .map { it to classroom }
+    override fun onResume() {
+        super.onResume()
+
+        findViewById<TextView>(R.id.student_name).text =
+            UserSession.userName ?: "Student"
+
+        val ivProfile = findViewById<ImageView>(R.id.profile_image)
+        val student = ClassroomRepository.getCurrentStudent()
+        setProfilePicture(ivProfile, student = student)
+
+        if (::adapter.isInitialized) {
+            lifecycleScope.launch {
+                loadLatestAssessments(
+                    findViewById(R.id.rv_upcoming_assessments),
+                    findViewById(R.id.tv_no_assessments)
+                )
             }
-            .sortedByDescending { it.first.dueDate }       // Sort by due date
-            .take(5)                                       // Top 5
+        }
     }
 }

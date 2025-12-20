@@ -22,7 +22,7 @@
             android:layout_marginEnd="16dp"
             android:background="@drawable/ic_subject_circle_shape" />
         <TextView
-            android:id="@+id/tv_Assessment_Title"
+            android:id="@+id/tv_class_name"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="C# Programming"

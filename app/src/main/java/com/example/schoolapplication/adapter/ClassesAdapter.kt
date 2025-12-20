@@ -12,12 +12,14 @@ import com.example.schoolapplication.models.Classroom
 
 class ClassesAdapter(
     private val classes: List<Classroom>,
-    private val onClassClick: (Classroom) -> Unit
-) : RecyclerView.Adapter<ClassesAdapter.ClassViewHolder>() {
+    private val onClassClick: (Classroom) -> Unit,
+    private val onClassLongClick: (Classroom) -> Unit
+) : RecyclerView.Adapter<ClassesAdapter.ClassViewHolder>()
+ {
 
     class ClassViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val tvClassName: TextView = itemView.findViewById(R.id.tv_Assessment_Title)
-        val vSubjectIndicator: View = itemView.findViewById(R.id.vSubjectIndicator) // Colored circle
+        val tvClassName: TextView = itemView.findViewById(R.id.tv_class_name)
+        val vSubjectIndicator: View = itemView.findViewById(R.id.vSubjectIndicator)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ClassViewHolder {
@@ -26,21 +28,23 @@ class ClassesAdapter(
         return ClassViewHolder(view)
     }
 
-    override fun onBindViewHolder(holder: ClassViewHolder, position: Int) {
-        val classItem = classes[position]
+     override fun onBindViewHolder(holder: ClassViewHolder, position: Int) {
+         val classItem = classes[position]
 
-        // Set class name
-        holder.tvClassName.text = classItem.name
+         holder.tvClassName.text = classItem.name
+         holder.vSubjectIndicator.setBackgroundColor(classItem.color_identifier)
 
-        // Set the classroom color as the background color of the subject indicator
-        holder.vSubjectIndicator.setBackgroundColor(classItem.color_identifier)
+         holder.itemView.setOnClickListener {
+             onClassClick(classItem)
+         }
 
-        // Handle the click event for the class
-        holder.itemView.setOnClickListener {
-            onClassClick(classItem)
-        }
-    }
+         holder.itemView.setOnLongClickListener {
+             onClassLongClick(classItem)
+             true
+         }
+     }
 
-    override fun getItemCount(): Int = classes.size
+
+     override fun getItemCount(): Int = classes.size
 }
 

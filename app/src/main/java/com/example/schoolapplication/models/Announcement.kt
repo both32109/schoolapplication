@@ -9,6 +9,16 @@ data class Announcement(
     val colorIdentifier: Int,
     val title: String,
     val category: AnnouncementCategory,
-    val time: LocalDateTime
+    val time: LocalDateTime,
+
+    // 🔽 OPTIONAL EXTRAS
+    val assessmentId: String? = null,
+    val submissionId: String? = null,
+    val studentId: String? = null,
+
+    var isRead: Boolean = false
 )
+
+
+
 
