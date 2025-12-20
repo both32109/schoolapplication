@@ -54,13 +54,6 @@ interface ApiService {
         @Path("teacherId") teacherId: String
     ): List<Classroom>
 
-    @GET("teachers/{teacherId}")
-    suspend fun getTeacherById(
-        @Path("teacherId") teacherId: String
-    ): Teacher
-
-
-
     /* ---------- CLASSROOM ---------- */
     @GET("classrooms/{classroomId}")
     suspend fun getClassroomById(

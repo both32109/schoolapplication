@@ -81,17 +81,6 @@ object ClassroomRepository {
         }
     }
 
-    suspend fun getTeacherById(teacherId: String): Teacher? {
-        return withContext(Dispatchers.IO) {
-            try {
-                api.getTeacherById(teacherId)
-            } catch (e: Exception) {
-                null
-            }
-        }
-    }
-
-
     suspend fun addStudentToClassroom(
         classroomId: String,
         studentEmail: String

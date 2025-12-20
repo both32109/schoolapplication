@@ -10,8 +10,7 @@ import java.time.LocalDateTime
 
 object RetrofitClient {
 
-    private const val BASE_URL = "https://schoolapplication-backend.onrender.com" //must cchange after cloud deployment
-    // 10.0.2.2 = localhost for Android emulator
+    private const val BASE_URL = "https://schoolapplication-backend.onrender.com/"
 
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
         level = HttpLoggingInterceptor.Level.BODY
