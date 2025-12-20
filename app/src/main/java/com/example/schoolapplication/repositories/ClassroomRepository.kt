@@ -93,6 +93,10 @@ object ClassroomRepository {
         }
     }
 
+    fun updateCurrentStudentProfilePicture(url: String) {
+        currentStudent = currentStudent?.copy(profilePicture = url)
+    }
+
     suspend fun removeStudentFromClassroom(
         classroomId: String,
         studentId: String

@@ -1,5 +1,6 @@
 package com.example.schoolapplication.universal.assessments
 
+import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
@@ -128,15 +129,42 @@ class ActivitySpecificAssessment : AppCompatActivity() {
     }
 
     private fun setupRecycler() {
-        attachmentAdapter = AttachmentAdapter(selectedFiles) { uri ->
-            val index = selectedFiles.indexOf(uri)
-            if (index >= 0) {
-                selectedFiles.removeAt(index)
-                attachmentAdapter.notifyItemRemoved(index)
+        attachmentAdapter = AttachmentAdapter(
+            selectedFiles,
+            onRemoveClick = { uri ->
+                val index = selectedFiles.indexOf(uri)
+                if (index >= 0) {
+                    selectedFiles.removeAt(index)
+                    attachmentAdapter.notifyItemRemoved(index)
+                }
+            },
+            onOpenClick = { uri ->
+                openAttachment(uri)
             }
-        }
+        )
+
         attachmentsRecycler.layoutManager = LinearLayoutManager(this)
         attachmentsRecycler.adapter = attachmentAdapter
+    }
+
+    private fun openAttachment(uri: Uri) {
+        try {
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                data = uri
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+
+            startActivity(
+                Intent.createChooser(intent, "Open attachment")
+            )
+
+        } catch (e: Exception) {
+            Toast.makeText(
+                this,
+                "No app found to open this file",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
     }
 
     private val isTeacherGrading: Boolean

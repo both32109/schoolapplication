@@ -11,7 +11,8 @@ import com.example.schoolapplication.R
 
 class AttachmentAdapter(
     private val items: MutableList<Uri>,
-    private val onRemoveClick: (Uri) -> Unit
+    private val onRemoveClick: (Uri) -> Unit,
+    private val onOpenClick: (Uri) -> Unit
 ) : RecyclerView.Adapter<AttachmentAdapter.AttachmentViewHolder>() {
 
     class AttachmentViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -31,16 +32,19 @@ class AttachmentAdapter(
     override fun onBindViewHolder(holder: AttachmentViewHolder, position: Int) {
         val uri = items[position]
 
-        val fileName = uri.lastPathSegment ?: "File"
-        holder.name.text = fileName
-
-        // 🔥 Set icon based on file type
+        holder.name.text = uri.lastPathSegment ?: "File"
         holder.icon.setImageResource(getIconFor(uri.toString()))
 
         holder.remove.setOnClickListener {
             onRemoveClick(uri)
         }
+
+        // 🔥 THIS IS THE KEY LINE
+        holder.itemView.setOnClickListener {
+            onOpenClick(uri)
+        }
     }
+
 
     private fun getIconFor(file: String): Int {
         return when {

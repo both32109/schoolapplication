@@ -193,7 +193,14 @@ class ActivitySettings : AppCompatActivity() {
                 UserSession.role!!.toRequestBody("text/plain".toMediaType())
             )
 
-            UserSession.profilePicture = res["profilePicture"]
+            val newUrl = res["profilePicture"]
+                ?: throw IllegalStateException("Profile picture URL missing from response")
+
+            UserSession.profilePicture = newUrl
+
+            if (UserSession.role == "STUDENT") {
+                ClassroomRepository.updateCurrentStudentProfilePicture(newUrl)
+            }
 
             Glide.with(this@ActivitySettings)
                 .load(UserSession.profilePicture)
