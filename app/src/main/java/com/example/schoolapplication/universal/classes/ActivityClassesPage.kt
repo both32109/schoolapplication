@@ -12,14 +12,14 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.schoolapplication.R
 import com.example.schoolapplication.adapter.ClassesAdapter
-import com.example.schoolapplication.models.UserSession
+import com.example.schoolapplication.models.user.UserSession
 import com.example.schoolapplication.repositories.ClassroomRepository
 import com.example.schoolapplication.student.specific_class.ActivitySpecificClassStudent
 import com.example.schoolapplication.utils.IntentKeys
 import android.view.View
 import android.widget.EditText
 import android.widget.Toast
-import com.example.schoolapplication.models.Classroom
+import com.example.schoolapplication.models.classroom.Classroom
 import com.example.schoolapplication.teacher.ActivityCreateClass
 import com.example.schoolapplication.teacher.ActivitySpecificClassTeacher
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton

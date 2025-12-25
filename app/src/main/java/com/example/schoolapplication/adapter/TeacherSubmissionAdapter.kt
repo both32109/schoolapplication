@@ -7,7 +7,7 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.example.schoolapplication.R
-import com.example.schoolapplication.models.Submission
+import com.example.schoolapplication.models.assessments.submissions.Submission
 
 class TeacherSubmissionAdapter(
     private val submissions: MutableList<Submission>,

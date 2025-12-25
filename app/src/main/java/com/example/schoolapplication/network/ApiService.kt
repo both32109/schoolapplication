@@ -1,6 +1,24 @@
 package com.example.schoolapplication.network
 
-import com.example.schoolapplication.models.*
+import com.example.schoolapplication.models.ai.AiSummaryRequest
+import com.example.schoolapplication.models.ai.AiSummaryResponse
+import com.example.schoolapplication.models.assessments.Assessment
+import com.example.schoolapplication.models.assessments.AssessmentSubmissionResponse
+import com.example.schoolapplication.models.assessments.CreateAssessmentRequest
+import com.example.schoolapplication.models.assessments.submissions.SubmissionRequest
+import com.example.schoolapplication.models.assessments.submissions.UpdateAssessmentRequest
+import com.example.schoolapplication.models.blockchain.BlockchainHashRequest
+import com.example.schoolapplication.models.blockchain.BlockchainHashResponse
+import com.example.schoolapplication.models.classmaterial.AddMaterialRequest
+import com.example.schoolapplication.models.classmaterial.ClassMaterial
+import com.example.schoolapplication.models.classroom.Classroom
+import com.example.schoolapplication.models.classroom.CreateClassRequest
+import com.example.schoolapplication.models.grading.GradeSubmissionRequest
+import com.example.schoolapplication.models.login.LoginRequest
+import com.example.schoolapplication.models.login.LoginResponse
+import com.example.schoolapplication.models.login.SignupRequest
+import com.example.schoolapplication.models.user.Student
+import com.example.schoolapplication.models.user.Teacher
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import retrofit2.Response
@@ -171,5 +189,21 @@ interface ApiService {
         @Path("assessmentId") assessmentId: String,
         @Path("submissionId") submissionId: String
     ): AssessmentSubmissionResponse
+
+
+
+
+
+
+
+    @POST("analyze")
+    suspend fun getAiSummary(
+        @Body body: AiSummaryRequest
+    ): AiSummaryResponse
+
+    @POST("hash")
+    suspend fun getBlockchainHash(
+        @Body body: BlockchainHashRequest
+    ): BlockchainHashResponse
 
 }

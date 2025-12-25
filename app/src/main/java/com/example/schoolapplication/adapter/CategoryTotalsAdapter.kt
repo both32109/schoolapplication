@@ -6,7 +6,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.schoolapplication.R
-import com.example.schoolapplication.models.CategoryTotal
+import com.example.schoolapplication.models.grading.CategoryTotal
 import com.example.schoolapplication.utils.formatScore
 
 class CategoryTotalsAdapter(

@@ -3,7 +3,24 @@ package com.example.schoolapplication.repositories
 import android.content.Context
 import android.net.Uri
 import android.util.Log
-import com.example.schoolapplication.models.*
+import com.example.schoolapplication.models.ai.AiSummaryRequest
+import com.example.schoolapplication.models.ai.AiSummaryResponse
+import com.example.schoolapplication.models.announcement.Announcement
+import com.example.schoolapplication.models.announcement.toAnnouncement
+import com.example.schoolapplication.models.announcement.toGradedAnnouncement
+import com.example.schoolapplication.models.announcement.toTeacherAnnouncement
+import com.example.schoolapplication.models.assessments.Assessment
+import com.example.schoolapplication.models.assessments.CreateAssessmentRequest
+import com.example.schoolapplication.models.assessments.FileType
+import com.example.schoolapplication.models.assessments.submissions.Submission
+import com.example.schoolapplication.models.assessments.submissions.SubmissionRequest
+import com.example.schoolapplication.models.assessments.submissions.UpdateAssessmentRequest
+import com.example.schoolapplication.models.classmaterial.ClassMaterial
+import com.example.schoolapplication.models.classroom.Classroom
+import com.example.schoolapplication.models.classroom.CreateClassRequest
+import com.example.schoolapplication.models.grading.GradeSubmissionRequest
+import com.example.schoolapplication.models.user.Student
+import com.example.schoolapplication.models.user.UserSession
 import com.example.schoolapplication.network.RetrofitClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -412,9 +429,6 @@ object ClassroomRepository {
         }
     }
 
-
-
-
     /* ---------- MATERIALS ---------- */
 
     suspend fun getMaterials(classroomId: String): List<ClassMaterial> {
@@ -426,24 +440,6 @@ object ClassroomRepository {
         if (!res.isSuccessful) {
             throw Exception("Delete failed")
         }
-    }
-
-
-    suspend fun addMaterial(
-        classroomId: String,
-        title: String,
-        fileUrl: String,
-        fileType: FileType
-    ) {
-        api.addMaterial(
-            classroomId,
-            AddMaterialRequest(
-                title = title,
-                fileUrl = fileUrl,
-                fileType = fileType.name,
-                uploaderName = "Teacher"
-            )
-        )
     }
 
     suspend fun uploadMaterial(
@@ -466,7 +462,6 @@ object ClassroomRepository {
             fileName,
             requestFile
         )
-
 
         api.uploadMaterial(
             classroomId,
@@ -506,4 +501,34 @@ object ClassroomRepository {
     ) {
         api.submitAssessment(assessmentId, submission)
     }
+
+
+
+
+
+
+
+
+
+    suspend fun getAssessmentAiSummary(
+        submissions: List<Submission>,
+        maxScore: Int
+    ): AiSummaryResponse? {
+        return try {
+            val scores = submissions
+                .mapNotNull { it.score }
+
+            if (scores.isEmpty()) return null
+
+            RetrofitClient.aiApi.getAiSummary(
+                AiSummaryRequest(
+                    scores = scores,
+                    maxScore = maxScore
+                )
+            )
+        } catch (e: Exception) {
+            null
+        }
+    }
+
 }

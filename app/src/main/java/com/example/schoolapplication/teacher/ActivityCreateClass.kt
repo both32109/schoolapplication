@@ -6,7 +6,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.children
 import androidx.lifecycle.lifecycleScope
 import com.example.schoolapplication.R
-import com.example.schoolapplication.models.UserSession
+import com.example.schoolapplication.models.user.UserSession
 import com.example.schoolapplication.repositories.ClassroomRepository
 import android.view.View
 import android.graphics.drawable.GradientDrawable

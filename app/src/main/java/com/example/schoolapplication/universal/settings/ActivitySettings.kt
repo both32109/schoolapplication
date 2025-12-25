@@ -13,7 +13,7 @@ import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
 import com.example.schoolapplication.R
 import com.example.schoolapplication.auth.ActivityWelcome
-import com.example.schoolapplication.models.UserSession
+import com.example.schoolapplication.models.user.UserSession
 import com.example.schoolapplication.network.RetrofitClient
 import com.example.schoolapplication.repositories.AuthRepository
 import com.example.schoolapplication.repositories.ClassroomRepository

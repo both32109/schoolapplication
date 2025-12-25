@@ -15,9 +15,9 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.schoolapplication.R
 import com.example.schoolapplication.adapter.ClassMaterialAdapter
-import com.example.schoolapplication.models.ClassMaterial
-import com.example.schoolapplication.models.FileType
-import com.example.schoolapplication.models.UserSession
+import com.example.schoolapplication.models.classmaterial.ClassMaterial
+import com.example.schoolapplication.models.assessments.FileType
+import com.example.schoolapplication.models.user.UserSession
 import com.example.schoolapplication.repositories.ClassroomRepository
 import com.example.schoolapplication.utils.IntentKeys
 import kotlinx.coroutines.launch
@@ -124,10 +124,11 @@ class ActivitySpecificClass_ClassMaterial : ComponentActivity() {
                     fileType = fileType,
                     context = this@ActivitySpecificClass_ClassMaterial
                 )
+                Toast.makeText(this@ActivitySpecificClass_ClassMaterial, "Upload successful", Toast.LENGTH_SHORT).show()
+
                 loadMaterials()
             } catch (e: Exception) {
-                Toast.makeText(this@ActivitySpecificClass_ClassMaterial,
-                    "Upload failed", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@ActivitySpecificClass_ClassMaterial, "Upload failed", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -167,6 +168,8 @@ class ActivitySpecificClass_ClassMaterial : ComponentActivity() {
         lifecycleScope.launch {
             try {
                 ClassroomRepository.deleteMaterial(classroomId, material.id)
+                Toast.makeText(this@ActivitySpecificClass_ClassMaterial, "Delete successful", Toast.LENGTH_SHORT).show()
+
                 loadMaterials()
             } catch (e: Exception) {
                 Toast.makeText(

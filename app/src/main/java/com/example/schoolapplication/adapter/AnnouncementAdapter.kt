@@ -9,11 +9,10 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.schoolapplication.R
-import com.example.schoolapplication.models.Announcement
-import com.example.schoolapplication.models.AnnouncementCategory
-import com.example.schoolapplication.models.AnnouncementListItem
-import com.example.schoolapplication.models.UserSession
-import com.example.schoolapplication.teacher.ActivityAssessmentOverview
+import com.example.schoolapplication.models.announcement.Announcement
+import com.example.schoolapplication.models.announcement.AnnouncementCategory
+import com.example.schoolapplication.models.announcement.AnnouncementListItem
+import com.example.schoolapplication.models.user.UserSession
 import com.example.schoolapplication.universal.classmaterials.ActivitySpecificClass_ClassMaterial
 import com.example.schoolapplication.universal.assessments.ActivitySpecificAssessment
 import com.example.schoolapplication.utils.AnnouncementReadStore

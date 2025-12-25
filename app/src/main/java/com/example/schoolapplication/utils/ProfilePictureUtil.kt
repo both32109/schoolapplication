@@ -4,9 +4,9 @@ import android.widget.ImageView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.example.schoolapplication.R
-import com.example.schoolapplication.models.Student
-import com.example.schoolapplication.models.Teacher
-import com.example.schoolapplication.models.UserSession
+import com.example.schoolapplication.models.user.Student
+import com.example.schoolapplication.models.user.Teacher
+import com.example.schoolapplication.models.user.UserSession
 
 object ProfilePictureUtil {
 

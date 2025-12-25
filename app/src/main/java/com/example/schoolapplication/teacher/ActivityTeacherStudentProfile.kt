@@ -8,9 +8,8 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.schoolapplication.R
-import com.example.schoolapplication.models.Assessment
+import com.example.schoolapplication.models.assessments.Assessment
 import com.example.schoolapplication.repositories.ClassroomRepository
-import com.example.schoolapplication.universal.grades.ActivitySpecificClass_Grades
 import com.example.schoolapplication.utils.IntentKeys
 import com.example.schoolapplication.utils.ProfilePictureUtil.setProfilePicture
 import com.google.android.material.button.MaterialButton

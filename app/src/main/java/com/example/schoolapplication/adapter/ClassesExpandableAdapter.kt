@@ -9,8 +9,8 @@ import android.widget.Toast
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.schoolapplication.R
-import com.example.schoolapplication.models.Assessment
-import com.example.schoolapplication.models.Classroom
+import com.example.schoolapplication.models.assessments.Assessment
+import com.example.schoolapplication.models.classroom.Classroom
 import com.example.schoolapplication.repositories.ClassroomRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

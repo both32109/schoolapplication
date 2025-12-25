@@ -1,6 +1,9 @@
 package com.example.schoolapplication.utils
 
 import com.example.schoolapplication.models.*
+import com.example.schoolapplication.models.assessments.Assessment
+import com.example.schoolapplication.models.assessments.AssessmentType
+import com.example.schoolapplication.models.grading.CategoryTotal
 
 fun calculateCategoryTotals(assessments: List<Assessment>): List<CategoryTotal> {
 

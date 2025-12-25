@@ -6,7 +6,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.schoolapplication.R
-import com.example.schoolapplication.models.Student
+import com.example.schoolapplication.models.user.Student
 
 class TeacherStudentAdapter(
     private val onClick: (Student) -> Unit,

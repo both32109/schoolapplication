@@ -7,8 +7,8 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.schoolapplication.R
-import com.example.schoolapplication.models.ClassMaterial
-import com.example.schoolapplication.models.FileType
+import com.example.schoolapplication.models.classmaterial.ClassMaterial
+import com.example.schoolapplication.models.assessments.FileType
 
 class ClassMaterialAdapter(
     private var items: List<ClassMaterial>,
@@ -38,13 +38,6 @@ class ClassMaterialAdapter(
         private val icon: ImageView = itemView.findViewById(R.id.fileIcon)
         private val title: TextView = itemView.findViewById(R.id.fileTitle)
         private val deleteBtn: ImageView = itemView.findViewById(R.id.removeFileBtn)
-
-        /**
-         * Truncate filename while ALWAYS keeping extension visible
-         * Example:
-         * Very_Long_File_Name_That_Is_Crazy_Long.pdf
-         * -> Very_Long_File_Name_That....pdf
-         */
         private fun formatFileName(filename: String): String {
             val maxBaseLength = 22
 

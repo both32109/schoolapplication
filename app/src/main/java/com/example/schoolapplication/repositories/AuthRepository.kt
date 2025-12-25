@@ -1,8 +1,8 @@
 package com.example.schoolapplication.repositories
 
-import com.example.schoolapplication.models.LoginRequest
-import com.example.schoolapplication.models.LoginResponse
-import com.example.schoolapplication.models.SignupRequest
+import com.example.schoolapplication.models.login.LoginRequest
+import com.example.schoolapplication.models.login.LoginResponse
+import com.example.schoolapplication.models.login.SignupRequest
 import com.example.schoolapplication.network.RetrofitClient
 
 object AuthRepository {

@@ -1,7 +1,7 @@
 package com.example.schoolapplication.utils
 
 import android.content.Context
-import com.example.schoolapplication.models.UserSession
+import com.example.schoolapplication.models.user.UserSession
 
 object AnnouncementReadStore {
 

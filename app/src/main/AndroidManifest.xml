@@ -33,9 +33,6 @@
             android:name=".teacher.ActivityTeacherStudentList"
             android:exported="false" />
         <activity
-            android:name=".teacher.ActivityTeacherGradeSubmission"
-            android:exported="false" />
-        <activity
             android:name=".teacher.ActivityAssessmentOverview"
             android:exported="false" />
         <activity
@@ -65,10 +62,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter> <!-- Teacher Activities -->
         </activity>
-        <activity
-            android:name=".teacher.ActivityTeacher_ClassMaterial"
-            android:exported="false"
-            android:label="@string/title_activity_teacher_class_material" /> <!-- Student Home / Main Activities -->
+     <!-- Student Home / Main Activities -->
         <activity
             android:name=".student.home.StudentHomePage"
             android:exported="false"

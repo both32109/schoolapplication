@@ -14,9 +14,11 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.schoolapplication.R
 import com.example.schoolapplication.adapter.AttachmentAdapter
-import com.example.schoolapplication.models.Assessment
-import com.example.schoolapplication.models.SubmissionRequest
-import com.example.schoolapplication.models.UserSession
+import com.example.schoolapplication.models.assessments.Assessment
+import com.example.schoolapplication.models.assessments.submissions.SubmissionRequest
+import com.example.schoolapplication.models.user.UserSession
+import com.example.schoolapplication.models.blockchain.BlockchainHashRequest
+import com.example.schoolapplication.network.RetrofitClient
 import com.example.schoolapplication.repositories.ClassroomRepository
 import com.example.schoolapplication.utils.IntentKeys
 import com.facebook.shimmer.ShimmerFrameLayout
@@ -61,7 +63,8 @@ class ActivitySpecificAssessment : AppCompatActivity() {
     private var overrideStudentId: String? = null
     private lateinit var scoreInput: EditText
     private lateinit var saveGradeButton: Button
-
+    private lateinit var blockchainHashLabel: TextView
+    private lateinit var blockchainHashText: TextView
 
 
     private var isSubmitting = false
@@ -123,6 +126,9 @@ class ActivitySpecificAssessment : AppCompatActivity() {
 
         scoreInput = findViewById(R.id.scoreInput)
         saveGradeButton = findViewById(R.id.saveGradeButton)
+
+        blockchainHashLabel = findViewById(R.id.blockchainHashLabel)
+        blockchainHashText = findViewById(R.id.blockchainHashText)
 
         content.visibility = View.GONE
         shimmer.startShimmer()
@@ -199,6 +205,8 @@ class ActivitySpecificAssessment : AppCompatActivity() {
 
         lifecycleScope.launch {
             try {
+                val gradedAt = LocalDateTime.now().toString()
+
                 ClassroomRepository.gradeSubmission(
                     submissionId = submission.id,
                     score = score,
@@ -212,8 +220,22 @@ class ActivitySpecificAssessment : AppCompatActivity() {
                     Toast.LENGTH_SHORT
                 ).show()
 
+                // 🔗 Blockchain hash (AFTER grading)
+                val hashResponse = RetrofitClient.blockchainApi.getBlockchainHash(
+                    BlockchainHashRequest(
+                        submissionId = submission.id,
+                        score = score,
+                        gradedAt = gradedAt
+                    )
+                )
+
+                // Show hash in UI
+                blockchainHashLabel.visibility = View.VISIBLE
+                blockchainHashText.visibility = View.VISIBLE
+                blockchainHashText.text = hashResponse.hash
+
+
                 setResult(RESULT_OK)
-                finish()
 
             } catch (e: HttpException) {
                 // ❌ REAL backend failure
@@ -282,8 +304,34 @@ class ActivitySpecificAssessment : AppCompatActivity() {
         saveGradeButton.visibility = View.VISIBLE
         commentEditText.isEnabled = true
 
-        val existingScore = currentAssessment.studentSubmission?.score
-        scoreInput.setText(existingScore?.toString() ?: "")
+        val submission = currentAssessment.studentSubmission ?: return
+
+        scoreInput.setText(submission.score?.toString() ?: "")
+
+        if (submission.score != null && submission.gradedAt != null) {
+            lifecycleScope.launch {
+                try {
+                    val hashResponse =
+                        RetrofitClient.blockchainApi.getBlockchainHash(
+                            BlockchainHashRequest(
+                                submissionId = submission.id,
+                                score = submission.score,
+                                gradedAt = submission.gradedAt.toString()
+                            )
+                        )
+
+                    blockchainHashLabel.visibility = View.VISIBLE
+                    blockchainHashText.visibility = View.VISIBLE
+                    blockchainHashText.text = hashResponse.hash
+
+                } catch (e: HttpException) {
+                    // Blockchain unavailable → DO NOT crash
+                    blockchainHashLabel.visibility = View.VISIBLE
+                    blockchainHashText.visibility = View.VISIBLE
+                    blockchainHashText.text = "Hash unavailable"
+                }
+            }
+        }
     }
 
     private fun lockStudentInputs() {

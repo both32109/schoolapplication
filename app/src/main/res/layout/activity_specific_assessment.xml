@@ -276,6 +276,27 @@
                         android:backgroundTint="#1976D2"
                         android:textColor="@color/white"/>
 
+                    <TextView
+                        android:id="@+id/blockchainHashLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="Blockchain Hash:"
+                        android:textStyle="bold"
+                        android:textColor="@color/black"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/blockchainHashText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="—"
+                        android:textSize="12sp"
+                        android:textColor="#444444"
+                        android:background="@color/grey_edit_box"
+                        android:padding="8dp"
+                        android:visibility="gone"
+                        android:textIsSelectable="true" />
 
                     <TextView
                         android:layout_width="wrap_content"

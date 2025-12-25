@@ -5,12 +5,11 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.core.content.ContextCompat
-import androidx.core.graphics.toColorInt
 import androidx.recyclerview.widget.RecyclerView
 import com.example.schoolapplication.R
-import com.example.schoolapplication.models.Assessment
-import com.example.schoolapplication.models.Classroom
-import com.example.schoolapplication.models.UserSession
+import com.example.schoolapplication.models.assessments.Assessment
+import com.example.schoolapplication.models.classroom.Classroom
+import com.example.schoolapplication.models.user.UserSession
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 

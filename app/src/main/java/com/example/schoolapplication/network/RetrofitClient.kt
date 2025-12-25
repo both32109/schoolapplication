@@ -11,6 +11,10 @@ import java.time.LocalDateTime
 object RetrofitClient {
 
     private const val BASE_URL = "https://schoolapplication-backend.onrender.com/"
+    private const val BLOCKCHAIN_BASE_URL =
+        "https://blockchain-microservice-esrq.onrender.com/"
+    private const val AI_BASE_URL =
+        "https://ai-microservice-kn4j.onrender.com/"
 
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
         level = HttpLoggingInterceptor.Level.BODY
@@ -25,6 +29,7 @@ object RetrofitClient {
         .registerTypeAdapter(LocalDateTime::class.java, LocalDateTimeAdapter())
         .create()
 
+    // main backend
     val api: ApiService by lazy {
         Retrofit.Builder()
             .baseUrl(BASE_URL)
@@ -33,4 +38,24 @@ object RetrofitClient {
             .build()
             .create(ApiService::class.java)
     }
+
+    //Blockchain microservice
+    val blockchainApi: ApiService by lazy {
+        Retrofit.Builder()
+            .baseUrl(BLOCKCHAIN_BASE_URL)
+            .addConverterFactory(GsonConverterFactory.create(gson))
+            .client(client)
+            .build()
+            .create(ApiService::class.java)
+    }
+
+    val aiApi: ApiService by lazy {
+        Retrofit.Builder()
+            .baseUrl(AI_BASE_URL)
+            .addConverterFactory(GsonConverterFactory.create(gson))
+            .client(client)
+            .build()
+            .create(ApiService::class.java)
+    }
+
 }

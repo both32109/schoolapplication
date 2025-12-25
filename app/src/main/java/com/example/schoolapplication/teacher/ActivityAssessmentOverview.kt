@@ -12,7 +12,7 @@
     import androidx.appcompat.app.AppCompatActivity
     import androidx.lifecycle.lifecycleScope
     import com.example.schoolapplication.R
-    import com.example.schoolapplication.models.UpdateAssessmentRequest
+    import com.example.schoolapplication.models.assessments.submissions.UpdateAssessmentRequest
     import com.example.schoolapplication.repositories.ClassroomRepository
     import com.example.schoolapplication.utils.IntentKeys
     import kotlinx.coroutines.launch
@@ -24,6 +24,7 @@
     import android.content.Intent
     import android.widget.Toast
     import androidx.activity.result.contract.ActivityResultContracts
+    import androidx.cardview.widget.CardView
     import androidx.recyclerview.widget.LinearLayoutManager
     import androidx.recyclerview.widget.RecyclerView
     import com.example.schoolapplication.adapter.TeacherSubmissionAdapter
@@ -86,6 +87,7 @@
             val etMaxScore = findViewById<EditText>(R.id.et_max_score)
             val tvDueDate = findViewById<TextView>(R.id.tv_due_date)
             val tvUploadedDate = findViewById<TextView>(R.id.tv_uploaded_date)
+            val btnAiSummary = findViewById<CardView>(R.id.btn_ai_summary)
 
 
             rvSubmissions = findViewById(R.id.rv_submissions)
@@ -136,11 +138,15 @@
                 if (submissions.isEmpty()) {
                     findViewById<TextView>(R.id.tv_submissions_header).visibility = View.GONE
                     rvSubmissions.visibility = View.GONE
+                    btnAiSummary.visibility = View.GONE
                 } else {
+                    findViewById<TextView>(R.id.tv_submissions_header).visibility = View.VISIBLE
+                    rvSubmissions.visibility = View.VISIBLE
+                    btnAiSummary.visibility = View.VISIBLE
+
                     submissionAdapter.update(submissions)
                 }
             }
-
 
 
             tvDueDate.setOnClickListener {
@@ -178,6 +184,57 @@
                         }
                     }
                 }.show()
+            }
+
+            btnAiSummary.setOnClickListener {
+                lifecycleScope.launch {
+                    Toast.makeText(this@ActivityAssessmentOverview, "Generating summary...", Toast.LENGTH_SHORT).show()
+
+                    val classroom =
+                        ClassroomRepository.getClassroomById(classroomId) ?: return@launch
+
+                    val assessment = classroom.assessments
+                        .firstOrNull { it.id == assessmentId }
+                        ?: return@launch
+
+                    val submissions = assessment.submissions.orEmpty()
+
+                    val totalStudents = classroom.students.size
+                    val submittedCount = submissions.size
+                    val gradedCount = submissions.count { it.score != null }
+
+                    if (gradedCount == 0) {
+                        AlertDialog.Builder(this@ActivityAssessmentOverview)
+                            .setTitle("There are No Graded Submissions")
+                            .setMessage("Please grade at least one submission before generating an AI summary.")
+                            .setPositiveButton("OK", null)
+                            .show()
+                        return@launch
+                    }
+
+                    val aiResult = ClassroomRepository.getAssessmentAiSummary(
+                        submissions,
+                        assessment.maxScore
+                    )
+
+                    if (aiResult == null) {
+                        Toast.makeText(this@ActivityAssessmentOverview, "AI unavailable. Waking up AI.", Toast.LENGTH_SHORT).show()
+                        return@launch
+                    }
+
+                    val message = buildString {
+                        append("Submissions: $submittedCount / $totalStudents (Students)\n")
+                        append("Graded: $gradedCount / $submittedCount (Submissions)\n\n")
+                        append("Average score: ${aiResult.average}\n\n")
+                        append(aiResult.summary)
+                    }
+
+                    AlertDialog.Builder(this@ActivityAssessmentOverview)
+                        .setTitle("AI Performance Summary")
+                        .setMessage(message)
+                        .setPositiveButton("OK", null)
+                        .show()
+                }
             }
 
 

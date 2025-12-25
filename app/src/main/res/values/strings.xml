@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">schoolapplication</string>
+    <string name="app_name">EduClass</string>
     <string name="title_activity_student_home_page">StudentHomePage</string>
     <string name="student_name">Student Name</string>
     <string name="welcome_back">Welcome back!</string>

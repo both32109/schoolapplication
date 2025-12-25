@@ -6,13 +6,11 @@ import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.schoolapplication.R
-import com.example.schoolapplication.models.UserSession
+import com.example.schoolapplication.models.user.UserSession
 import com.example.schoolapplication.repositories.AuthRepository
 import com.example.schoolapplication.repositories.ClassroomRepository
 import com.example.schoolapplication.student.home.StudentHomePage
 import com.example.schoolapplication.teacher.TeacherHomePage
-import com.example.schoolapplication.universal.classes.ActivityClassesPage
-import com.example.schoolapplication.universal.classmaterials.ActivitySpecificClass_ClassMaterial
 import com.example.schoolapplication.utils.IntentKeys
 import kotlinx.coroutines.launch
 

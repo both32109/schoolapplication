@@ -13,9 +13,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.schoolapplication.R
 import com.example.schoolapplication.adapter.AssessmentAdapter
-import com.example.schoolapplication.models.UserSession
+import com.example.schoolapplication.models.user.UserSession
 import com.example.schoolapplication.repositories.ClassroomRepository
-import com.example.schoolapplication.universal.assessments.ActivitySpecificAssessment
 import com.example.schoolapplication.universal.announcements.ActivityAllAnnouncements
 import com.example.schoolapplication.universal.classes.ActivityClassesPage
 import com.example.schoolapplication.universal.settings.ActivitySettings

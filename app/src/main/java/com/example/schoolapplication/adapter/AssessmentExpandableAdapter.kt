@@ -6,7 +6,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.schoolapplication.R
-import com.example.schoolapplication.models.Assessment
+import com.example.schoolapplication.models.assessments.Assessment
 import java.time.format.DateTimeFormatter
 
 class AssessmentExpandableAdapter(

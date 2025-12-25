@@ -10,7 +10,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.schoolapplication.R
 import com.example.schoolapplication.adapter.TeacherStudentAdapter
-import com.example.schoolapplication.models.Student
+import com.example.schoolapplication.models.user.Student
 import com.example.schoolapplication.repositories.ClassroomRepository
 import com.example.schoolapplication.utils.IntentKeys
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton

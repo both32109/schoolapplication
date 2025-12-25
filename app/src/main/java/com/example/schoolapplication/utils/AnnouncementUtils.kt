@@ -1,7 +1,7 @@
 package com.example.schoolapplication.utils
 
-import com.example.schoolapplication.models.Announcement
-import com.example.schoolapplication.models.AnnouncementListItem
+import com.example.schoolapplication.models.announcement.Announcement
+import com.example.schoolapplication.models.announcement.AnnouncementListItem
 
 fun buildAnnouncementList(announcements: List<Announcement>): List<AnnouncementListItem> {
     return announcements
