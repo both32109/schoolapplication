@@ -92,6 +92,8 @@
                         android:background="@drawable/rounded_white_background"
                         android:inputType="textEmailAddress"
                         android:drawableStart="@drawable/ic_email"
+                        android:textColor="@color/black"
+                        android:textColorHint="@color/gray_600"
                         android:drawablePadding="12dp"
                         android:paddingStart="16dp"
                         android:paddingEnd="16dp"
@@ -114,6 +116,7 @@
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    app:passwordToggleTint="@color/gray_600"
                     app:passwordToggleEnabled="true"
                     app:hintEnabled="false">
 
@@ -124,6 +127,8 @@
                         android:background="@drawable/rounded_white_background"
                         android:drawableStart="@drawable/ic_lock"
                         android:drawablePadding="12dp"
+                        android:textColor="@color/black"
+                        android:textColorHint="@color/gray_600"
                         android:hint="Enter Your Password"
                         android:inputType="textVisiblePassword"
                         android:paddingStart="16dp"

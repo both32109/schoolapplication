@@ -3,6 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="10dp"
+    card_view:cardBackgroundColor="@color/white"
     card_view:cardCornerRadius="20dp"
     card_view:cardElevation="4dp">
 

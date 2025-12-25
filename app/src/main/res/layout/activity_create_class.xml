@@ -41,6 +41,7 @@
         android:layout_marginTop="32dp"
         app:cardCornerRadius="16dp"
         app:cardElevation="6dp"
+        app:cardBackgroundColor="@color/white"
         app:layout_constraintTop_toBottomOf="@id/tv_title"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -67,6 +68,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:background="@color/grey_edit_box"
+                android:textColor="@color/black"
+                android:textColorHint="@color/gray_600"
                 android:hint="e.g. Data Structures A"
                 android:inputType="textCapWords"
                 android:padding="10dp"

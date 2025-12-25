@@ -76,6 +76,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:textColor="@color/black"
             android:text="Teacher"
             android:checked="true"/>
 
@@ -84,6 +85,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:textColor="@color/black"
             android:text="Student"/>
     </RadioGroup>
 
@@ -123,7 +125,8 @@
             android:drawableStart="@drawable/ic_person"
             android:drawablePadding="12dp"
             android:paddingHorizontal="16dp"
-            android:textColor="@android:color/black"
+            android:textColor="@color/black"
+            android:textColorHint="@color/gray_600"
             android:maxLength="20" />
     </com.google.android.material.textfield.TextInputLayout>
 
@@ -164,7 +167,8 @@
             android:drawableStart="@drawable/ic_email"
             android:drawablePadding="12dp"
             android:paddingHorizontal="16dp"
-            android:textColor="@android:color/black"/>
+            android:textColor="@color/black"
+            android:textColorHint="@color/gray_600"/>
     </com.google.android.material.textfield.TextInputLayout>
 
     <!-- Password label -->
@@ -190,6 +194,7 @@
         app:passwordToggleEnabled="true"
         app:boxStrokeWidth="0dp"
         app:boxStrokeWidthFocused="0dp"
+        app:passwordToggleTint="@color/gray_600"
         app:hintEnabled="false"
         app:layout_constraintTop_toBottomOf="@id/tv_password_label"
         app:layout_constraintStart_toStartOf="parent"
@@ -205,7 +210,8 @@
             android:drawableStart="@drawable/ic_lock"
             android:drawablePadding="12dp"
             android:paddingHorizontal="16dp"
-            android:textColor="@android:color/black"
+            android:textColor="@color/black"
+            android:textColorHint="@color/gray_600"
             android:maxLength="20" />
     </com.google.android.material.textfield.TextInputLayout>
 
@@ -230,6 +236,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         app:passwordToggleEnabled="true"
+        app:passwordToggleTint="@color/gray_600"
         app:boxStrokeWidth="0dp"
         app:boxStrokeWidthFocused="0dp"
         app:hintEnabled="false"
@@ -247,7 +254,8 @@
             android:drawableStart="@drawable/ic_lock"
             android:drawablePadding="12dp"
             android:paddingHorizontal="16dp"
-            android:textColor="@android:color/black"
+            android:textColor="@color/black"
+            android:textColorHint="@color/gray_600"
             android:maxLength="20" />
     </com.google.android.material.textfield.TextInputLayout>
 

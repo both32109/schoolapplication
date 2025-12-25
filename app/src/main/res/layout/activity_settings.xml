@@ -94,6 +94,7 @@
                 android:id="@+id/et_name"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:textColor="@color/black"
                 android:background="@drawable/bg_input"
                 android:enabled="false"
                 android:hint="Enter name"/>
@@ -112,6 +113,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_input"
+                android:textColor="@color/black"
                 android:hint="Enter email"
                 android:inputType="textEmailAddress"/>
 
@@ -129,15 +131,24 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:endIconMode="password_toggle"
+                app:passwordToggleTint="@color/black"
+                app:passwordToggleEnabled="true"
                 android:visibility="gone"
+                android:textColor="@color/black"
+                android:textColorHint="@color/gray_600"
+                app:hintTextColor="@color/gray_600"
                 android:id="@+id/til_password">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/et_password"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:textColor="@color/black"
+                    android:textColorHint="@color/gray_600"
+                    android:background="@drawable/bg_input"
                     android:hint="Change password"
-                    android:inputType="textPassword"/>
+                    android:inputType="textPassword"
+                    android:maxLength="20"/>
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- SAVE BUTTON -->

@@ -67,6 +67,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_margin="16dp"
+                    app:cardBackgroundColor="@color/white"
                     app:cardCornerRadius="12dp"
                     app:cardElevation="6dp">
 
@@ -88,6 +89,8 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:background="@drawable/bg_input"
+                            android:textColor="@color/black"
+                            android:textColorHint="@color/gray_600"
                             android:hint="Assessment title"
                             tools:ignore="TouchTargetSizeCheck" />
 
@@ -104,6 +107,8 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:background="@drawable/bg_input"
+                            android:textColor="@color/black"
+                            android:textColorHint="@color/black"
                             tools:ignore="TouchTargetSizeCheck" />
 
                         <!-- INSTRUCTIONS -->
@@ -120,6 +125,8 @@
                             android:layout_height="120dp"
                             android:background="@drawable/bg_input"
                             android:gravity="top"
+                            android:textColor="@color/black"
+                            android:textColorHint="@color/gray_600"
                             android:hint="Enter instructions"
                             android:inputType="textMultiLine" />
 
@@ -153,6 +160,8 @@
                             android:layout_height="wrap_content"
                             android:background="@drawable/bg_input"
                             android:hint="Enter max score"
+                            android:textColor="@color/black"
+                            android:textColorHint="@color/gray_600"
                             android:inputType="number"
                             tools:ignore="TouchTargetSizeCheck" />
 

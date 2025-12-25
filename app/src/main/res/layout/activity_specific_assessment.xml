@@ -86,6 +86,7 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginEnd="16dp"
                 android:layout_marginBottom="16dp"
+                app:cardBackgroundColor="@color/white"
                 app:cardCornerRadius="8dp"
                 app:cardElevation="4dp">
 
@@ -125,6 +126,7 @@
                             android:hint="Score"
                             android:inputType="number"
                             android:visibility="gone"
+                            android:textColor="#444444"
                             android:background="@color/grey_edit_box"
                             android:padding="8dp"/>
 
@@ -180,6 +182,7 @@
                             android:minHeight="0dp"
                             android:paddingStart="4dp"
                             android:text="Unsubmitted"
+                            android:textColor="@color/black"
                             android:textSize="14sp"
                             android:clickable="false"
                             android:focusable="false"
@@ -251,6 +254,7 @@
                         android:layout_marginBottom="16dp"
                         android:background="@color/grey_edit_box"
                         android:gravity="top|start"
+                        android:textColor="#444444"
                         android:hint="Write Answer here"
                         android:padding="8dp"
                         android:textColorHint="#737373"
@@ -313,6 +317,7 @@
                         android:layout_height="100dp"
                         android:background="@color/grey_edit_box"
                         android:gravity="top|start"
+                        android:textColor="#444444"
                         android:hint="Add Comment"
                         android:padding="8dp"
                         android:textColorHint="#737373"
